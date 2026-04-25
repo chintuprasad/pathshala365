@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pathshala365 Login</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 40px 30px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+    text-align: center;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    color: white;
+    margin-bottom: 20px;
+}
+
+.logo span {
+    color: #00c6ff;
+}
+
+h2 {
+    color: white;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 15px;
+    border: none;
+    border-radius: 10px;
+    outline: none;
+    font-size: 15px;
+}
+
+input:focus {
+    box-shadow: 0 0 8px rgba(0,198,255,0.8);
+}
+
+.error {
+    border: 2px solid red !important;
+    background: #ffe6e6;
+}
+
+.btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.3s;
+}
+
+.login-btn, .register-btn {
+    background: #00c6ff;
+    color: white;
+}
+
+.login-btn:hover, .register-btn:hover {
+    background: #0072ff;
+}
+
+p {
+    color: white;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+a {
+    color: #00c6ff;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="logo">Pathshala<span>365</span></div>
+
+    <!-- Login Form -->
+    <div id="loginForm">
+        <h2>Login</h2>
+        <input id="loginEmail" name="loginEmailUnique" type="email" placeholder="Email" autocomplete="off">
+        <input id="loginPassword" name="loginPasswordUnique" type="password" placeholder="Password" autocomplete="new-password">
+        <button class="btn login-btn" onclick="login()">Login</button>
+        <p>Don't have an account? <a onclick="showRegister()">Register</a></p>
+    </div>
+
+    <!-- Register Form -->
+    <div id="registerForm" style="display:none;">
+        <h2>Register</h2>
+        <input id="firstName" placeholder="First Name">
+        <input id="lastName" placeholder="Last Name">
+        <input id="registerEmail" name="registerEmailUnique" type="email" placeholder="Email" autocomplete="off">
+        <input id="registerPassword" name="registerPasswordUnique" type="password" placeholder="Password" autocomplete="new-password">
+        <input id="confirmPassword" type="password" placeholder="Confirm Password">
+        <button class="btn register-btn" onclick="register()">Register</button>
+        <p>Already have an account? <a onclick="showLogin()">Login</a></p>
+    </div>
+</div>
+
+<script>
+function showRegister() {
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("registerForm").style.display = "block";
+    clearErrors();
+}
+
+function showLogin() {
+    document.getElementById("registerForm").style.display = "none";
+    document.getElementById("loginForm").style.display = "block";
+    clearErrors();
+}
+
+function clearErrors() {
+    document.querySelectorAll("input").forEach(input => input.classList.remove("error"));
+}
+
+function validateField(field, message) {
+    if (!field.value.trim()) {
+        field.classList.add("error");
+        alert(message);
+        return false;
+    } else {
+        field.classList.remove("error");
+        return true;
+    }
+}
+
+async function register() {
+    clearErrors();
+
+    const firstName = document.getElementById("firstName");
+    const lastName = document.getElementById("lastName");
+    const email = document.getElementById("registerEmail");
+    const password = document.getElementById("registerPassword");
+    const confirmPassword = document.getElementById("confirmPassword");
+
+    if (!validateField(firstName, "First Name is required")) return;
+    if (!validateField(lastName, "Last Name is required")) return;
+    if (!validateField(email, "Email is required")) return;
+    if (!validateField(password, "Password is required")) return;
+    if (!validateField(confirmPassword, "Confirm Password is required")) return;
+
+    if (password.value !== confirmPassword.value) {
+        password.classList.add("error");
+        confirmPassword.classList.add("error");
+        alert("Passwords do not match");
+        return;
+    }
+
+    const res = await fetch("/api/register", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            firstName: firstName.value.trim(),
+            lastName: lastName.value.trim(),
+            email: email.value.trim(),
+            password: password.value
+        })
+    });
+
+    const message = await res.text();
+    alert(message);
+
+    if (message.includes("success")) {
+        showLogin();
+    }
+}
+
+async function login() {
+    clearErrors();
+
+    const email = document.getElementById("loginEmail");
+    const password = document.getElementById("loginPassword");
+
+    if (!validateField(email, "Email is required")) return;
+    if (!validateField(password, "Password is required")) return;
+
+    const res = await fetch("/api/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            email: email.value.trim(),
+            password: password.value
+        })
+    });
+
+    const data = await res.json();
+
+    if (data.token) {
+        localStorage.setItem("token", data.token);
+        alert("Login Successful");
+        window.location.href = "/dashboard.html";
+    } else {
+        alert(data.error || "Login failed");
+    }
+}
+</script>
+
+</body>
+</html>
