@@ -221,7 +221,10 @@ async function login() {
     if (data.token) {
         localStorage.setItem("token", data.token);
         alert("Login Successful");
-        window.location.href = "/dashboard.html";
+        // ── Added for payment gateway: redirect to saved plan page if coming from pricing ──
+        const redirect = sessionStorage.getItem("paymentRedirect") || "/dashboard.html";
+        sessionStorage.removeItem("paymentRedirect");
+        window.location.href = redirect;
     } else {
         alert(data.error || "Login failed");
     }

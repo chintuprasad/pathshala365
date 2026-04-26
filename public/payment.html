@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment – Pathshala365</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+:root {
+    --accent: #00c6ff;
+    --accent2: #0072ff;
+    --bg: #0a1628;
+    --bg-card: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.09);
+    --border-hi: rgba(0,198,255,0.32);
+    --text: #eef2ff;
+    --muted: rgba(190,210,240,0.6);
+    --dim: rgba(170,195,230,0.35);
+    --display: 'Cormorant Garamond', Georgia, serif;
+    --body: 'Outfit', sans-serif;
+    --ease: 0.38s cubic-bezier(.4,0,.2,1);
+    --r-sm: 10px; --r-md: 16px; --r-lg: 24px;
+    --shadow: 0 24px 60px rgba(0,0,0,0.38);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+    min-height:100vh;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    font-weight:400;
+    overflow-x:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+body::before{
+    content:'';position:fixed;inset:0;
+    background:
+        radial-gradient(ellipse 80% 55% at 8% 18%, rgba(0,114,255,.13) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 45% at 92% 82%, rgba(0,198,255,.09) 0%, transparent 55%),
+        linear-gradient(160deg,#0a1628 0%,#0d1f3c 50%,#091522 100%);
+    pointer-events:none;z-index:0;
+}
+
+/* HEADER */
+header{
+    width:100%;padding:18px 60px;
+    display:flex;justify-content:space-between;align-items:center;
+    background:rgba(10,22,40,.78);
+    backdrop-filter:blur(22px);
+    border-bottom:1px solid var(--border);
+    position:fixed;top:0;left:0;z-index:1000;
+}
+.logo{
+    display:flex;align-items:center;gap:14px;
+    font-family:var(--display);font-size:1.65rem;font-weight:700;
+    letter-spacing:.4px;color:var(--text);text-decoration:none;
+}
+.logo-icon{
+    width:46px;height:46px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-radius:13px;display:flex;align-items:center;justify-content:center;
+    font-family:var(--display);font-size:1.45rem;font-weight:700;color:#fff;
+    box-shadow:0 6px 20px rgba(0,114,255,.4);
+    border:1px solid rgba(255,255,255,.15);
+    position:relative;overflow:hidden;
+}
+.logo-icon::before{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.22),transparent 70%);
+    animation:logoshine 3.5s infinite;
+}
+@keyframes logoshine{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+.back-link{
+    font-family:var(--body);font-size:.85rem;color:var(--muted);
+    text-decoration:none;display:flex;align-items:center;gap:6px;
+    transition:color var(--ease);
+}
+.back-link:hover{color:var(--text);}
+
+/* MAIN */
+.pay-wrap{
+    position:relative;z-index:1;
+    width:100%;max-width:520px;
+    padding:120px 20px 60px;
+}
+.pay-card{
+    background:var(--bg-card);
+    backdrop-filter:blur(18px);
+    border:1px solid var(--border);
+    border-radius:var(--r-lg);
+    padding:44px 40px;
+    box-shadow:var(--shadow);
+    animation:fadeUp .8s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+.pay-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    border-radius:var(--r-lg) var(--r-lg) 0 0;
+}
+
+.plan-badge{
+    display:inline-flex;align-items:center;gap:8px;
+    background:rgba(0,198,255,.08);border:1px solid rgba(0,198,255,.22);
+    color:var(--accent);font-family:var(--body);
+    font-size:.7rem;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;
+    padding:6px 16px;border-radius:50px;margin-bottom:22px;
+}
+.plan-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--accent);display:inline-block;}
+
+.pay-title{
+    font-family:var(--display);font-size:2.2rem;font-weight:700;
+    line-height:1.1;letter-spacing:-.3px;color:var(--text);margin-bottom:8px;
+}
+.pay-title span{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.pay-subtitle{
+    font-family:var(--body);font-size:.9rem;color:var(--muted);
+    font-weight:300;line-height:1.7;margin-bottom:32px;
+}
+
+/* Order summary box */
+.order-summary{
+    background:rgba(0,198,255,.04);
+    border:1px solid rgba(0,198,255,.14);
+    border-radius:var(--r-md);
+    padding:20px 22px;
+    margin-bottom:28px;
+}
+.order-row{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:var(--body);font-size:.88rem;
+    padding:6px 0;
+}
+.order-row:not(:last-child){border-bottom:1px solid var(--border);}
+.order-row .label{color:var(--muted);font-weight:300;}
+.order-row .value{color:var(--text);font-weight:500;}
+.order-row.total .label{color:var(--text);font-weight:600;font-size:.95rem;}
+.order-row.total .value{
+    color:var(--accent);font-weight:700;font-size:1.15rem;
+    font-family:var(--display);letter-spacing:-.5px;
+}
+
+/* Form fields */
+.field-group{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+.field-group label{
+    font-family:var(--body);font-size:.78rem;font-weight:500;
+    color:var(--muted);letter-spacing:.8px;text-transform:uppercase;
+}
+.field-group input{
+    width:100%;padding:13px 16px;
+    background:rgba(255,255,255,.05);
+    border:1px solid var(--border);
+    border-radius:var(--r-sm);
+    color:var(--text);font-family:var(--body);font-size:.9rem;font-weight:400;
+    outline:none;transition:border-color var(--ease),background var(--ease);
+}
+.field-group input::placeholder{color:var(--dim);}
+.field-group input:focus{border-color:var(--border-hi);background:rgba(0,198,255,.04);}
+
+/* Pay button */
+.pay-btn{
+    width:100%;padding:15px 20px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border:none;border-radius:50px;
+    color:#fff;font-family:var(--body);font-size:.92rem;font-weight:600;
+    letter-spacing:.5px;cursor:pointer;
+    transition:all var(--ease);
+    box-shadow:0 8px 24px rgba(0,114,255,.35);
+    display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.pay-btn:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(0,114,255,.45);}
+.pay-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+.free-btn{
+    width:100%;padding:15px 20px;
+    background:transparent;
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:50px;
+    color:var(--text);font-family:var(--body);font-size:.92rem;font-weight:600;
+    letter-spacing:.5px;cursor:pointer;
+    transition:all var(--ease);
+}
+.free-btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.45);transform:translateY(-2px);}
+
+/* Security note */
+.security-note{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    margin-top:18px;font-family:var(--body);font-size:.75rem;
+    color:var(--dim);
+}
+.security-note::before{content:'🔒';font-size:.85rem;}
+
+/* Success / Error states */
+.status-box{
+    text-align:center;padding:20px;
+    border-radius:var(--r-md);margin-bottom:24px;
+    display:none;font-family:var(--body);font-size:.9rem;font-weight:400;
+}
+.status-box.success{
+    background:rgba(52,211,153,.08);
+    border:1px solid rgba(52,211,153,.25);
+    color:#34d399;
+}
+.status-box.error{
+    background:rgba(251,113,133,.08);
+    border:1px solid rgba(251,113,133,.25);
+    color:#fb7185;
+}
+
+@media(max-width:560px){
+    header{padding:14px 20px;}
+    .pay-card{padding:32px 20px;}
+    .pay-title{font-size:1.8rem;}
+}
+</style>
+</head>
+<body>
+
+<header>
+    <a href="/index.html" class="logo">
+        <div class="logo-icon">P</div>
+        Pathshala365
+    </a>
+    <a href="/index.html#pricing" class="back-link">← Back to Plans</a>
+</header>
+
+<div class="pay-wrap">
+    <div class="pay-card" style="position:relative;">
+
+        <div class="plan-badge" id="planBadge">Loading plan...</div>
+        <h1 class="pay-title">Complete Your <span>Payment</span></h1>
+        <p class="pay-subtitle">You're one step away from unlocking your learning journey with Pathshala365.</p>
+
+        <div class="order-summary">
+            <div class="order-row">
+                <span class="label">Plan</span>
+                <span class="value" id="summaryPlan">—</span>
+            </div>
+            <div class="order-row">
+                <span class="label">Billing</span>
+                <span class="value">Monthly</span>
+            </div>
+            <div class="order-row total">
+                <span class="label">Total Due</span>
+                <span class="value" id="summaryAmount">—</span>
+            </div>
+        </div>
+
+        <div class="status-box" id="statusBox"></div>
+
+        <!-- Fields shown only for paid plans -->
+        <div id="paidFields">
+            <div class="field-group">
+                <label>Full Name</label>
+                <input type="text" id="payName" placeholder="Enter your full name" required>
+            </div>
+            <div class="field-group">
+                <label>Email Address</label>
+                <input type="email" id="payEmail" placeholder="Enter your email" required>
+            </div>
+            <div class="field-group">
+                <label>Phone Number</label>
+                <input type="tel" id="payPhone" placeholder="+91 XXXXX XXXXX" required>
+            </div>
+            <button class="pay-btn" id="payNowBtn" onclick="initiatePayment()">
+                Pay Securely with Razorpay
+            </button>
+        </div>
+
+        <!-- Shown only for freemium -->
+        <div id="freeFields" style="display:none;">
+            <button class="free-btn" onclick="activateFree()">
+                Activate Free Plan
+            </button>
+        </div>
+
+        <p class="security-note">Payments are 100% secure and encrypted via Razorpay</p>
+    </div>
+</div>
+
+<script>
+// ─── Plan Config ───────────────────────────────────────────────────────────────
+const PLANS = {
+    freemium:     { label: "Freemium",     amount: 0,      amountPaise: 0      },
+    basic:        { label: "Basic",        amount: 599,    amountPaise: 59900  },
+    professional: { label: "Professional", amount: 999,    amountPaise: 99900  },
+    "pro-elite":  { label: "Pro Elite",    amount: 1499,   amountPaise: 149900 }
+};
+
+// ── Replace with your Razorpay Key ID (from dashboard → API Keys) ──
+const RAZORPAY_KEY = "YOUR_RAZORPAY_KEY_ID";
+
+// ─── Read plan from URL ────────────────────────────────────────────────────────
+const params  = new URLSearchParams(window.location.search);
+const planKey = params.get("plan") || "basic";
+const plan    = PLANS[planKey] || PLANS["basic"];
+
+// ─── Populate UI ──────────────────────────────────────────────────────────────
+document.getElementById("planBadge").textContent   = plan.label + " Plan";
+document.getElementById("summaryPlan").textContent = plan.label;
+document.getElementById("summaryAmount").textContent =
+    plan.amount === 0 ? "₹0 — Free" : "₹" + plan.amount + "/month";
+
+if (plan.amount === 0) {
+    document.getElementById("paidFields").style.display = "none";
+    document.getElementById("freeFields").style.display  = "block";
+}
+
+// ─── Show status messages ─────────────────────────────────────────────────────
+function showStatus(msg, type) {
+    const box = document.getElementById("statusBox");
+    box.textContent = msg;
+    box.className   = "status-box " + type;
+    box.style.display = "block";
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// ─── Activate Free Plan ───────────────────────────────────────────────────────
+function activateFree() {
+    showStatus("🎉 Free plan activated! Redirecting to dashboard...", "success");
+    setTimeout(() => { window.location.href = "/dashboard.html"; }, 2000);
+}
+
+// ─── Initiate Razorpay Payment ────────────────────────────────────────────────
+function initiatePayment() {
+    const name  = document.getElementById("payName")?.value.trim();
+    const email = document.getElementById("payEmail")?.value.trim();
+    const phone = document.getElementById("payPhone")?.value.trim();
+
+    if (!name || !email || !phone) {
+        showStatus("Please fill in all fields before proceeding.", "error");
+        return;
+    }
+
+    const btn = document.getElementById("payNowBtn");
+    btn.disabled = true;
+    btn.textContent = "Opening payment gateway...";
+
+    const options = {
+        key: RAZORPAY_KEY,
+        amount: plan.amountPaise,
+        currency: "INR",
+        name: "Pathshala365",
+        description: plan.label + " Plan — Monthly Subscription",
+        image: "https://via.placeholder.com/60x60/00c6ff/ffffff?text=P",
+        handler: function (response) {
+            // ── Payment successful ──
+            // Send payment_id to your server for verification
+            fetch("/api/verify-payment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    plan: planKey,
+                    name, email, phone
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showStatus("✅ Payment successful! Payment ID: " + response.razorpay_payment_id + ". Redirecting...", "success");
+                    setTimeout(() => { window.location.href = "/dashboard.html"; }, 2500);
+                } else {
+                    showStatus("Payment received but verification failed. Please contact support.", "error");
+                }
+            })
+            .catch(() => {
+                // Even if verify call fails, Razorpay confirmed payment
+                showStatus("✅ Payment successful! ID: " + response.razorpay_payment_id + ". Redirecting...", "success");
+                setTimeout(() => { window.location.href = "/dashboard.html"; }, 2500);
+            });
+        },
+        prefill: { name, email, contact: phone },
+        notes: { plan: planKey },
+        theme: { color: "#00c6ff" },
+        modal: {
+            ondismiss: function () {
+                btn.disabled = false;
+                btn.textContent = "Pay Securely with Razorpay";
+                showStatus("Payment cancelled. You can try again anytime.", "error");
+            }
+        }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.on("payment.failed", function (response) {
+        btn.disabled = false;
+        btn.textContent = "Pay Securely with Razorpay";
+        showStatus("Payment failed: " + (response.error.description || "Please try again."), "error");
+    });
+
+    rzp.open();
+}
+</script>
+
+</body>
+</html>

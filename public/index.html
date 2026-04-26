@@ -284,6 +284,89 @@ section{position:relative;z-index:1;}
     border:1px solid rgba(255,255,255,.11);color:var(--dim);
 }
 
+/* ══ PRICING ══ */
+#pricing{padding:100px 60px;text-align:center;}
+
+.pricing-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:18px;max-width:1100px;margin:0 auto;
+}
+.price-card{
+    background:var(--bg-card);border:1px solid var(--border);
+    border-radius:var(--r-lg);padding:36px 26px 32px;
+    text-align:center;position:relative;overflow:hidden;
+    transition:all var(--ease);display:flex;flex-direction:column;
+}
+.price-card:hover{transform:translateY(-7px);border-color:var(--border-hi);box-shadow:0 28px 56px rgba(0,0,0,.36);background:rgba(255,255,255,.06);}
+.price-card.featured{
+    border-color:rgba(0,198,255,.45);
+    background:rgba(0,198,255,.06);
+    box-shadow:0 0 0 1px rgba(0,198,255,.2), 0 24px 60px rgba(0,114,255,.18);
+}
+.price-card.featured::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+}
+.popular-badge{
+    display:inline-block;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;font-family:var(--body);font-size:.65rem;font-weight:600;
+    letter-spacing:1.5px;text-transform:uppercase;
+    padding:4px 14px;border-radius:50px;margin-bottom:18px;
+}
+.price-tier{
+    font-family:var(--display);font-size:1.35rem;font-weight:700;
+    color:var(--text);margin-bottom:6px;letter-spacing:.2px;
+}
+.price-amount{
+    font-family:var(--display);font-size:3rem;font-weight:700;
+    color:var(--accent);line-height:1;letter-spacing:-2px;
+    margin:16px 0 4px;
+}
+.price-amount span.currency{
+    font-size:1.4rem;font-weight:600;vertical-align:top;margin-top:10px;display:inline-block;letter-spacing:0;
+}
+.price-amount span.period{
+    font-family:var(--body);font-size:.82rem;color:var(--muted);
+    font-weight:400;letter-spacing:0;vertical-align:baseline;
+}
+.price-free{
+    font-family:var(--display);font-size:2.8rem;font-weight:700;
+    color:var(--accent);line-height:1;letter-spacing:-1px;margin:16px 0 4px;
+}
+.price-desc{
+    font-family:var(--body);font-size:.82rem;color:var(--muted);
+    line-height:1.65;margin:10px 0 22px;font-weight:300;flex:1;
+}
+.price-features{
+    list-style:none;margin:0 0 26px;text-align:left;
+}
+.price-features li{
+    font-family:var(--body);font-size:.83rem;color:var(--muted);
+    padding:7px 0;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:10px;font-weight:300;
+}
+.price-features li:last-child{border-bottom:none;}
+.price-features li::before{
+    content:'';width:6px;height:6px;border-radius:50%;
+    background:var(--accent);flex-shrink:0;opacity:.7;
+}
+.price-btn{
+    display:block;width:100%;padding:13px 20px;
+    border-radius:50px;font-family:var(--body);
+    font-size:.85rem;font-weight:600;letter-spacing:.4px;
+    cursor:pointer;transition:all var(--ease);text-decoration:none;
+    border:1px solid rgba(255,255,255,.2);
+    background:transparent;color:var(--text);
+}
+.price-btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4);transform:translateY(-2px);}
+.price-btn.primary{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-color:transparent;color:#fff;
+    box-shadow:0 8px 24px rgba(0,114,255,.35);
+}
+.price-btn.primary:hover{box-shadow:0 14px 32px rgba(0,114,255,.45);}
+
 /* ── CONTACT ── */
 #contact{padding:100px 60px;text-align:center;}
 .contact-wrap{
@@ -327,8 +410,11 @@ footer a{
 footer a:hover{opacity:1;}
 
 /* ══ RESPONSIVE ══ */
+@media(max-width:1100px){
+    .pricing-grid{grid-template-columns:repeat(2,1fr);}
+}
 @media(max-width:1024px){
-    #about,#services,#contact{padding:100px 40px;}
+    #about,#services,#pricing,#contact{padding:100px 40px;}
     .services-grid{grid-template-columns:repeat(2,1fr);}
 }
 @media(max-width:768px){
@@ -336,10 +422,11 @@ footer a:hover{opacity:1;}
     nav ul{flex-wrap:wrap;justify-content:center;gap:16px;}
     nav ul li a{font-size:.82rem;}
     .hero-box{padding:44px 24px;}
-    #about,#services,#contact{padding:90px 22px 70px;}
+    #about,#services,#pricing,#contact{padding:90px 22px 70px;}
     .stats-row{grid-template-columns:repeat(2,1fr);max-width:400px;}
     .about-grid{grid-template-columns:1fr;}
     .services-grid{grid-template-columns:1fr;max-width:440px;margin:0 auto;}
+    .pricing-grid{grid-template-columns:1fr;max-width:400px;margin:0 auto;}
     .sec-title{font-size:2.1rem;}
     .slider-frame img{height:220px;}
     .contact-wrap{padding:32px 20px;}
@@ -351,9 +438,10 @@ footer a:hover{opacity:1;}
     .hero-box h1{font-size:1.9rem;}
     .hero-box{padding:38px 18px;}
     .stat-num{font-size:2rem;}
-    #about,#services,#contact{padding:80px 14px 60px;}
+    #about,#services,#pricing,#contact{padding:80px 14px 60px;}
     .about-card{padding:28px 20px;}
     .svc-card{padding:28px 18px;}
+    .price-card{padding:28px 18px;}
     header{padding:14px 16px;}
 }
 </style>
@@ -370,6 +458,7 @@ footer a:hover{opacity:1;}
             <li><a href="#home">Home</a></li>
             <li><a href="#about">About</a></li>
             <li><a href="#services">Services</a></li>
+            <li><a href="#pricing">Pricing</a></li>
             <li><a href="#contact">Contact Us</a></li>
         </ul>
     </nav>
@@ -473,6 +562,77 @@ footer a:hover{opacity:1;}
     </div>
 </section>
 
+<!-- PRICING -->
+<section id="pricing">
+    <div class="eyebrow">Simple Pricing</div>
+    <h2 class="sec-title">Choose Your <span>Plan</span></h2>
+    <div class="divider"></div>
+    <p class="sec-desc">
+        Flexible plans for every learner — from beginners to power users. Upgrade or downgrade anytime.
+    </p>
+
+    <div class="pricing-grid">
+
+        <!-- Freemium -->
+        <div class="price-card">
+            <div class="price-tier">Freemium</div>
+            <div class="price-free">₹0</div>
+            <p class="price-desc">Get started with no commitment. Explore the basics and see what Pathshala365 has to offer.</p>
+            <ul class="price-features">
+                <li>5 free courses</li>
+                <li>Community forum access</li>
+                <li>Basic quizzes</li>
+                <li>Mobile app access</li>
+            </ul>
+            <button class="price-btn" onclick="goToPayment('freemium')">Get Started Free</button>
+        </div>
+
+        <!-- Basic -->
+        <div class="price-card">
+            <div class="price-tier">Basic</div>
+            <div class="price-amount"><span class="currency">₹</span>599<span class="period">/mo</span></div>
+            <p class="price-desc">Perfect for beginners ready to dive deeper with guided learning paths and mentor support.</p>
+            <ul class="price-features">
+                <li>50+ courses</li>
+                <li>Monthly live sessions</li>
+                <li>Certificate of completion</li>
+                <li>Email support</li>
+            </ul>
+            <button class="price-btn" onclick="goToPayment('basic')">Choose Basic</button>
+        </div>
+
+        <!-- Professional -->
+        <div class="price-card featured">
+            <div class="popular-badge">⭐ Most Popular</div>
+            <div class="price-tier">Professional</div>
+            <div class="price-amount"><span class="currency">₹</span>999<span class="period">/mo</span></div>
+            <p class="price-desc">For serious learners. Unlock all courses, weekly mentoring, and career placement support.</p>
+            <ul class="price-features">
+                <li>All 200+ courses</li>
+                <li>Weekly live mentoring</li>
+                <li>Job placement assistance</li>
+                <li>Priority support</li>
+            </ul>
+            <button class="price-btn primary" onclick="goToPayment('professional')">Choose Professional</button>
+        </div>
+
+        <!-- Pro Elite -->
+        <div class="price-card">
+            <div class="price-tier">Pro Elite</div>
+            <div class="price-amount"><span class="currency">₹</span>1499<span class="period">/mo</span></div>
+            <p class="price-desc">The ultimate package for professionals. 1-on-1 coaching, exclusive bootcamps & early access.</p>
+            <ul class="price-features">
+                <li>Everything in Professional</li>
+                <li>1-on-1 personal coaching</li>
+                <li>Exclusive bootcamps</li>
+                <li>Early access to new courses</li>
+            </ul>
+            <button class="price-btn" onclick="goToPayment('pro-elite')">Choose Pro Elite</button>
+        </div>
+
+    </div>
+</section>
+
 <!-- CONTACT -->
 <section id="contact">
     <div class="eyebrow">Get In Touch</div>
@@ -524,6 +684,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }, 3500);
 });
 function goToLogin() { window.location.href = "/login.html"; }
+function goToPayment(plan) {
+    sessionStorage.setItem("paymentRedirect", "/payment.html?plan=" + plan);
+    window.location.href = "/payment.html?plan=" + plan;
+}
 function sendMail(event) {
     event.preventDefault();
     const name    = document.getElementById("name")?.value.trim();
